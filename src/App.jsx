@@ -12,6 +12,12 @@ import { updateRecursive, findPerson, validateLineageShape } from './utils/tree'
 import ThreeSafe from './components/ThreeSafe';
 import { BoundaryFallback } from './components/ErrorBoundary';
 import {
+  ChristmasSnowfall,
+  ChristmasLightsBar,
+  YuletideModal,
+} from './components/ChristmasOverlay';
+import { triggerChristmasConfetti } from './utils/christmas';
+import {
   supabase,
   fetchCloudLineage,
   saveCloudLineage,
@@ -61,13 +67,22 @@ const HeroStatic2DFallback = ({ onEnter }) => (
       }}
     />
     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(212,175,55,0.18)_0%,_transparent_70%)] opacity-40 animate-pulse pointer-events-none" />
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(153,27,27,0.18)_0%,_transparent_45%)] pointer-events-none" />
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,_rgba(22,101,52,0.18)_0%,_transparent_45%)] pointer-events-none" />
     <div className="absolute inset-0 bg-black/55 z-10 pointer-events-none" />
     <div className="z-20 text-center px-4 max-w-4xl animate-fade-in">
-      <div className="mb-8 flex justify-center animate-fade-in">
+      <div className="mb-6 flex flex-col items-center gap-4 animate-fade-in">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7f1d1d]/40 via-black/70 to-[#14532d]/40 border border-gold/35 backdrop-blur-sm shadow-[0_0_20px_rgba(212,175,55,0.18)]">
+          <span className="text-xs">🎄</span>
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-gold font-sans font-medium">
+            Yuletide Season • Merry Christmas 2026
+          </span>
+          <span className="text-xs">❄️</span>
+        </div>
         <img
           src="/crest.png"
           alt="Okpori Family Crest"
-          className="w-32 h-32 md:w-48 md:h-48 object-contain drop-shadow-[0_0_30px_rgba(212,175,55,0.3)] filter brightness-110"
+          className="w-32 h-32 md:w-44 md:h-44 object-contain drop-shadow-[0_0_30px_rgba(212,175,55,0.35)] filter brightness-110"
         />
       </div>
       <p className="text-gold-muted uppercase text-xs mb-6 font-sans font-light tracking-[0.5em] opacity-100 animate-fade-in">
@@ -148,6 +163,8 @@ const App = () => {
   const [showNavGuide, setShowNavGuide] = useState(false);
   const [isLiteMode, setIsLiteMode] = useState(false);
   const [boundaryToast, setBoundaryToast] = useState(null);
+  const [snowEnabled, setSnowEnabled] = useState(true);
+  const [isYuletideOpen, setIsYuletideOpen] = useState(false);
   const adminClickRef = useRef(0);
   const adminTimerRef = useRef(null);
 
@@ -362,37 +379,60 @@ const App = () => {
 
   const handleEnterApp = () => setShowTree(true);
 
-  const handleCelebrateAyodele = () => {
+  const handleOpenYuletide = () => {
+    setIsYuletideOpen(true);
+    triggerChristmasConfetti();
+  };
+
+  const handleViewNkem = () => {
     setShowTree(true);
-    const ayodele = findPerson(data, HONOREE_CONFIG.id);
-    if (ayodele) {
-      setActiveNodeId(ayodele.id);
-      setSelectedPerson(ayodele);
+    const nkem = findPerson(data, 'nkem-c');
+    if (nkem) {
+      setActiveNodeId(nkem.id);
+      setSelectedPerson(nkem);
       setIsPortalOpen(true);
     }
   };
 
   return (
     <div className="min-h-screen bg-charcoal selection:bg-gold/30 selection:text-gold pt-11">
-      {/* Royal Birthday Announcement Ribbon */}
-      <div className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-black via-[#1c1402] to-black border-b border-[#FFD700]/30 py-2.5 px-4 backdrop-blur-md shadow-[0_0_20px_rgba(255,215,0,0.15)] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 overflow-hidden mx-auto sm:mx-0">
-          <span className="text-sm select-none crown-float">👑</span>
+      {/* Gentle Christmas Snowfall */}
+      <ChristmasSnowfall enabled={snowEnabled} />
+
+      {/* Royal Christmas Season Announcement Ribbon */}
+      <div className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-[#1a0505] via-[#07190e] to-[#1a0505] border-b border-gold/40 py-2 px-3 sm:px-5 backdrop-blur-md shadow-[0_0_24px_rgba(212,175,55,0.18)] flex items-center justify-between gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 overflow-hidden">
+          <span className="text-sm select-none crown-float">🎄</span>
           <p className="text-[11px] sm:text-xs font-serif italic text-parchment tracking-wide truncate">
-            <span className="text-[#FFD700] font-sans font-bold uppercase text-[10px] tracking-widest mr-2 not-italic">
-              Celebration Today:
+            <span className="text-gold font-sans font-bold uppercase text-[9px] sm:text-[10px] tracking-widest mr-2 not-italic">
+              Merry Christmas:
             </span>
-            Happy Birthday to <span className="text-[#FFD700] font-bold">Ayodele</span>! The Okpori House honors her today.
+            Season&rsquo;s Greetings to the <span className="text-gold font-bold">Okpori Dynasty</span> — Home &amp; Abroad!
           </p>
         </div>
-        <button
-          onClick={handleCelebrateAyodele}
-          className="shrink-0 flex items-center gap-1.5 px-3 py-1 bg-[#FFD700]/15 hover:bg-[#FFD700] text-[#FFD700] hover:text-black border border-[#FFD700]/40 rounded-full text-[9px] uppercase font-bold tracking-widest transition-all shadow-[0_0_10px_rgba(255,215,0,0.2)] cursor-pointer"
-        >
-          <span>✨</span>
-          <span>Celebrate Her</span>
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            onClick={() => setSnowEnabled((prev) => !prev)}
+            title={snowEnabled ? 'Pause Snowfall' : 'Enable Snowfall'}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] uppercase font-bold tracking-widest border transition-all cursor-pointer ${
+              snowEnabled
+                ? 'bg-white/10 text-parchment border-white/25 hover:border-gold/50'
+                : 'bg-black/40 text-parchment/40 border-parchment/15 hover:text-parchment/80'
+            }`}
+          >
+            <span>❄️</span>
+            <span className="hidden sm:inline">{snowEnabled ? 'Snow On' : 'Snow Off'}</span>
+          </button>
+          <button
+            onClick={handleOpenYuletide}
+            className="flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-[#8b1a1a]/60 to-[#14532d]/60 hover:from-gold hover:to-gold text-gold hover:text-black border border-gold/50 rounded-full text-[9px] uppercase font-bold tracking-widest transition-all shadow-[0_0_12px_rgba(212,175,55,0.2)] cursor-pointer"
+          >
+            <span>🎁</span>
+            <span>Yuletide Blessing</span>
+          </button>
+        </div>
       </div>
+      <ChristmasLightsBar />
       <AnimatePresence mode="wait">
         {boundaryToast && (
           <motion.div
@@ -468,7 +508,11 @@ const App = () => {
                 transition={{ delay: 0.5 }}
                 className="text-center mt-16 max-w-2xl"
               >
-                <div className="h-px w-12 bg-gold/40 mx-auto mb-6" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold/10 border border-gold/25 text-gold text-[9px] uppercase tracking-[0.3em] mb-5">
+                  <span>🎄</span>
+                  <span>Yuletide Homecoming • December 2026</span>
+                  <span>✨</span>
+                </div>
                 <h2 className="text-gold uppercase tracking-[0.5em] text-[10px] mb-2 font-sans font-light">
                   The Okpori Archive
                 </h2>
@@ -616,6 +660,9 @@ const App = () => {
                   Okpori
                 </button>
                 <div className="h-px w-8 bg-gold/20 mx-auto" />
+                <p className="text-xs font-serif italic text-gold/70 tracking-wide">
+                  🎄 May the Peace &amp; Joy of Christmas Illuminate Every Okpori Home ✨
+                </p>
                 <p className="text-[10px] text-parchment/20 uppercase tracking-[0.4em] font-sans">
                   The Ancestral Portal &copy; 2026. Forever Preserving Our Heritage.
                 </p>
@@ -624,6 +671,12 @@ const App = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <YuletideModal
+        isOpen={isYuletideOpen}
+        onClose={() => setIsYuletideOpen(false)}
+        onViewNkem={handleViewNkem}
+      />
 
       <ProfilePortal
         key={selectedPerson?.id ?? 'portal-empty'}

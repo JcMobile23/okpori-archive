@@ -141,3 +141,19 @@
 .birthday-circle-pulse {
   animation: birthdayHaloPulse 2s ease-in-out infinite;
 }
+
+/* Christmas Season Animations */
+@keyframes christmasTwinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.christmas-bulb {
+  animation: christmasTwinkle 2.4s ease-in-out infinite;
+}
