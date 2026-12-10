@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
-import { isHonoree } from '../constants';
 
 const FamilyTree = ({ data, onNodeClick, activeNodeId }) => {
   const svgRef = useRef();
@@ -192,72 +191,24 @@ const FamilyTree = ({ data, onNodeClick, activeNodeId }) => {
     feMerge.append('feMergeNode').attr('in', 'coloredBlur');
     feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
 
-    const honoreeNodes = node.filter((d) => d && d.data && isHonoree(d.data));
-
-    // Glowing halo ring around Ayodele
-    honoreeNodes
-      .append('circle')
-      .attr('r', 20)
-      .attr('fill', 'none')
-      .attr('stroke', '#FFD700')
-      .attr('stroke-width', 2)
-      .attr('stroke-dasharray', '4 2')
-      .attr('class', 'birthday-circle-pulse')
-      .style('pointer-events', 'none');
-
     // Base circle
     node
       .append('circle')
-      .attr('r', (d) => (isHonoree(d.data) ? 14 : 10))
+      .attr('r', 10)
       .attr('data-id', (d) => d.data.id)
-      .attr('class', (d) =>
-        isHonoree(d.data)
-          ? 'node-circle birthday-circle-pulse'
-          : 'node-circle'
-      )
-      .attr('style', (d) =>
-        isHonoree(d.data) ? 'stroke: #FFD700; stroke-width: 3.5px; fill: #201700;' : ''
-      );
-
-    // Crown for Ayodele
-    honoreeNodes
-      .append('text')
-      .attr('dy', '-1.2em')
-      .attr('x', 0)
-      .attr('text-anchor', 'middle')
-      .attr('style', 'font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 20px;')
-      .attr('class', 'crown-float select-none')
-      .text('👑');
+      .attr('class', 'node-circle');
 
     node
       .append('text')
-      .attr('dy', (d) => (isHonoree(d.data) ? '2.5em' : '2.2em'))
+      .attr('dy', '2.2em')
       .attr('x', 0)
       .attr('text-anchor', 'middle')
-      .attr('class', (d) =>
-        isHonoree(d.data)
-          ? 'node-label font-bold text-xs'
-          : 'node-label font-bold text-xs'
-      )
-      .attr('style', (d) =>
-        isHonoree(d.data)
-          ? 'fill: #FFD700; font-weight: bold; filter: drop-shadow(0 0 6px #FFD700);'
-          : ''
-      )
+      .attr('class', 'node-label font-bold text-xs')
       .text((d) => d.data.name);
 
-    honoreeNodes
-      .append('text')
-      .attr('dy', '4.0em')
-      .attr('x', 0)
-      .attr('text-anchor', 'middle')
-      .attr('style', 'fill: #FFD700; font-size: 9px; font-weight: bold; letter-spacing: 0.15em;')
-      .attr('class', 'select-none uppercase')
-      .text('✨ Birthday Honoree ✨');
-
     node
       .append('text')
-      .attr('dy', (d) => (isHonoree(d.data) ? '5.4em' : '3.6em'))
+      .attr('dy', '3.6em')
       .attr('x', 0)
       .attr('text-anchor', 'middle')
       .attr('class', 'node-year opacity-70')
@@ -272,16 +223,8 @@ const FamilyTree = ({ data, onNodeClick, activeNodeId }) => {
       const el = d3.select(this);
       const d = el.datum();
       if (!d || !d.data) return;
-      const isBday = isHonoree(d.data);
       const isActive = d.data.id === activeNodeId;
-      if (isBday) {
-        el.attr(
-          'style',
-          `stroke: #FFD700; stroke-width: ${isActive ? '5px' : '3.5px'}; fill: #201700; filter: drop-shadow(0 0 ${
-            isActive ? '24px' : '12px'
-          } #FFD700);`
-        );
-      } else if (isActive) {
+      if (isActive) {
         el.attr(
           'style',
           'stroke: #D4AF37; stroke-width: 4px; filter: drop-shadow(0 0 15px rgba(212,175,55,1));'
