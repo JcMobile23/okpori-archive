@@ -53,7 +53,7 @@ def draw_borders(canvas_obj, doc):
     
     canvas_obj.setFont('Helvetica-Bold', 6.5)
     canvas_obj.setFillColor(colors.HexColor('#776633'))
-    canvas_obj.drawString(36, 26, "ST. MARY'S CHURCH, UGWUTA")
+    canvas_obj.drawString(36, 26, "ST. MARY'S CHURCH, OGUTA")
     canvas_obj.drawCentredString(w / 2, 26, "• THE OKPORI ROYAL ANCESTRAL ARCHIVE •")
     canvas_obj.drawRightString(w - 36, 26, "26TH DECEMBER, 2026")
     
@@ -302,7 +302,7 @@ story.append(Paragraph(p1, style_body))
 p2 = ('We express our deepest gratitude to God Almighty and warmly thank our revered Lord Bishop, '
       '<b>The Rt. Rev. Chijioke B. N. Oti, Ph.D</b>, for finding this exemplary couple worthy to be invested as '
       '<b>Knight and Lady of the Order of St. Christopher</b> on this blessed day, the <b>26th of December, 2026</b>, '
-      'at <b>St. Mary&rsquo;s Church, Ugwuta</b>.')
+      'at <b>St. Mary&rsquo;s Church, Oguta</b>.')
 story.append(Paragraph(p2, style_body))
 
 p3 = ('As a learned legal practitioner and minister in the temple of justice, you have continually championed fairness, '

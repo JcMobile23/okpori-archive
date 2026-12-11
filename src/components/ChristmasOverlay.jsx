@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles, TreePine } from 'lucide-react';
-import { triggerChristmasConfetti } from '../utils/christmas';
+import { triggerChristmasConfetti, playYuletideChime } from '../utils/christmas';
 
 export const ChristmasSnowfall = ({ enabled = true }) => {
   const canvasRef = useRef(null);
@@ -119,7 +119,40 @@ export const ChristmasLightsBar = () => {
   );
 };
 
+const YULETIDE_BLESSINGS = [
+  'Ndụ, Udo na Ọṅụ — Life, peace, and Christmas joy upon every Okpori household!',
+  'Cheers to the Okpori Dynasty across Oguta, Nigeria, and the Diaspora!',
+  'Double Grace: Celebrating Christmas and the Dec 26 Knighthood at St. Mary’s, Oguta!',
+  'May the Ancestral Flame shine brightly with good health and favor in 2027!',
+];
+
 export const YuletideModal = ({ isOpen, onClose, onViewNkem }) => {
+  const [cheerCount, setCheerCount] = useState(() => {
+    try {
+      return Number(localStorage.getItem('okpori_yuletide_cheers')) || 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [showCheerFlash, setShowCheerFlash] = useState(false);
+
+  const handleSendCheer = () => {
+    triggerChristmasConfetti();
+    playYuletideChime();
+    setCheerCount((prev) => {
+      const next = prev + 1;
+      try {
+        localStorage.setItem('okpori_yuletide_cheers', String(next));
+      } catch {
+        // Ignore storage restrictions
+      }
+      return next;
+    });
+    setShowCheerFlash(true);
+  };
+
+  const activeBlessing = YULETIDE_BLESSINGS[(cheerCount > 0 ? cheerCount - 1 : 0) % YULETIDE_BLESSINGS.length];
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -180,7 +213,7 @@ export const YuletideModal = ({ isOpen, onClose, onViewNkem }) => {
                 This <span className="text-gold font-semibold">December 26th, 2026</span>, the
                 Okpori Dynasty rejoices as <span className="text-gold font-semibold">Barr. Nkem Udom</span> and{' '}
                 <span className="text-gold font-semibold">Mrs. Isabella Udom</span> are invested as
-                Knight &amp; Lady of St. Christopher at St. Mary&rsquo;s, Ugwuta.
+                Knight &amp; Lady of St. Christopher at St. Mary&rsquo;s, Oguta.
               </p>
               {onViewNkem && (
                 <button
@@ -195,14 +228,31 @@ export const YuletideModal = ({ isOpen, onClose, onViewNkem }) => {
               )}
             </div>
 
+            <AnimatePresence mode="wait">
+              {showCheerFlash && (
+                <motion.div
+                  key={cheerCount}
+                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="mb-4 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7f1d1d]/40 via-gold/15 to-[#14532d]/40 border border-gold/40 text-xs font-serif italic text-gold shadow-[0_0_20px_rgba(212,175,55,0.2)]"
+                >
+                  🥂 {activeBlessing}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                onClick={triggerChristmasConfetti}
+              <motion.button
+                whileTap={{ scale: 0.94 }}
+                onClick={handleSendCheer}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#8b1a1a] via-[#a17d1f] to-[#14532d] text-white text-[11px] uppercase tracking-[0.2em] font-semibold border border-gold/40 hover:brightness-110 transition-all shadow-lg cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-gold" />
-                <span>Send Yuletide Cheer</span>
-              </button>
+                <span>
+                  Send Yuletide Cheer {cheerCount > 0 ? `(${cheerCount})` : ''}
+                </span>
+              </motion.button>
               <button
                 onClick={onClose}
                 className="px-5 py-2.5 rounded-full border border-gold/30 text-parchment/80 hover:text-gold hover:border-gold text-[11px] uppercase tracking-[0.2em] transition-all cursor-pointer"
